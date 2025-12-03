@@ -1,0 +1,42 @@
+[
+    {
+        "id": "sv-001",
+        "nom": "Studio Virtuel 1€ - Édition Alpha",
+        "description": "Package serveur complet pour artistes, entièrement paramétré et customisable. Le pack de lancement.",
+        "prix": 1.00,
+        "stock_initial": 1000,
+        "stock_actuel": 789,
+        "categorie": "Serveurs & Dev",
+        "image_url": "assets/sv-001.jpg"
+    },
+    {
+    "id": "ia-locale-001",
+    "nom": "IA SOUVERAINE : Le Plan d'Action Custom",
+    "description": "Accès exclusif à l'Audit de Faisabilité et à la Feuille de Route pour le déploiement de votre Package Serveur IA 100% Personnalisable (Valeur réelle : 500€+). Reprenez le contrôle total de vos données.",
+    "prix": 1.00,
+    "stock_initial": 11,
+    "stock_actuel": 11,
+    "categorie": "Tech & Développement",
+    "image_url": "assets/ia-locale-plan.jpg"
+        },
+         {
+        "id": "dv-002",
+        "nom": "Kit de Démarrage Graphique Vectoriel",
+        "description": "Base de données de 500 actifs vectoriels uniques (usage unique par licence).",
+        "prix": 1.00,
+        "stock_initial": 500,
+        "stock_actuel": 498,
+        "categorie": "Design & Créa",
+        "image_url": "assets/dv-002.jpg"
+    },
+    {
+        "id": "tk-003",
+        "nom": "Modèle de Script Viral TikTok (x5)",
+        "description": "Cinq modèles de scripts garantissant un hook viral, jamais vus sur la plateforme.",
+        "prix": 1.00,
+        "stock_initial": 100,
+        "stock_actuel": 12,
+        "categorie": "Marketing",
+        "image_url": "assets/tk-003.jpg"
+    }
+]
