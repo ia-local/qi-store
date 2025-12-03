@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achat Validé | Votre Licence Unique</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="css/template.css"> <style>
+        .certificate-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-area" class="text-center certificate-container bg-white">
+        <h1 class="text-accent"><i class="fas fa-spinner fa-spin"></i> Traitement en cours...</h1>
+        <p class="lead">Votre paiement a été reçu. Nous générons votre licence unique (Hash Code) et confirmons l'envoi de l'email.</p>
+        <div class="progress mt-4" style="height: 5px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </div>
+    
+    <div id="error-area" class="text-center certificate-container bg-light" style="display:none;">
+        <h1 class="text-danger"><i class="fas fa-times-circle"></i> Transaction en Erreur</h1>
+        <p class="lead" id="error-message">Une erreur est survenue lors de la validation de la licence. Veuillez vérifier votre boîte email ou contacter le support.</p>
+        <a href="index.html" class="btn btn-primary mt-3">Retour à la boutique</a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script type="module">
+        // L'URL de base doit correspondre à l'URL de votre serveur Express
+        const API_BASE_URL = 'http://localhost:5011/api';
+        
+        // Importation du module modal.js (Note: nécessite que modal.js soit exporté)
+        import { showCertificateModal } from './js/modal.js'; 
+
+        /**
+         * Fonction principale pour récupérer et afficher la licence.
+         */
+        async function fetchLicenseAndDisplay() {
+            const params = new URLSearchParams(window.location.search);
+            const sessionId = params.get('session_id');
+
+            if (!sessionId) {
+                displayError("ID de session Stripe manquant dans l'URL. Impossible de valider l'achat.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/get-license/${sessionId}`);
+                
+                // Cacher l'indicateur de chargement
+                document.getElementById('loading-area').style.display = 'none';
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `Erreur serveur : ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // 1. Afficher la licence via la modale que nous avons créée
+                if (data.certificate) {
+                    showCertificateModal(data.certificate);
+                } else {
+                    displayError("Licence générée mais non retournée par le serveur. Veuillez vérifier vos emails.");
+                }
+
+                // 2. Mettre à jour la boutique (Dashboard/Pagination)
+                // Ces fonctions doivent être rendues globales dans script.js ou pagination.js
+                if (window.initDashboard) window.initDashboard();
+                // Redirection optionnelle vers l'index après 5 secondes si la modale est fermée
+                setTimeout(() => {
+                    const modalElement = document.getElementById('certificateModal');
+                    if(modalElement) {
+                        modalElement.addEventListener('hidden.bs.modal', () => {
+                            window.location.href = 'index.html';
+                        });
+                    }
+                }, 1000);
+
+
+            } catch (error) {
+                console.error("Erreur validation licence:", error);
+                displayError(`Validation échouée : ${error.message}`);
+            }
+        }
+
+        /**
+         * Affiche la zone d'erreur.
+         * @param {string} message Le message d'erreur à afficher.
+         */
+        function displayError(message) {
+            document.getElementById('loading-area').style.display = 'none';
+            const errorArea = document.getElementById('error-area');
+            document.getElementById('error-message').textContent = message;
+            errorArea.style.display = 'block';
+        }
+
+        // Lancement de la récupération de la licence au chargement de la page
+        document.addEventListener('DOMContentLoaded', fetchLicenseAndDisplay);
+
+    </script>
+</body>
+</html>
